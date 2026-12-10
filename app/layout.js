@@ -4,11 +4,20 @@ export const metadata = {
   title: "App",
   description: "",
 };
+const background = [
+  "radial-gradient(ellipse 34% 48% at 69% 104%, #00e5fa 0%, rgba(0,229,250,0.75) 35%, transparent 100%)",
+  "radial-gradient(ellipse 55% 75% at 45% 105%, #0a9cf5 0%, transparent 100%)",
+  "radial-gradient(ellipse 40% 80% at 47% 0%, #3f6cc4 0%, transparent 100%)",
+  "linear-gradient(90deg, #02546f 0%, #045580 15%, #2c62ae 40%, #4256b4 68%, #4443a3 100%)",
+].join(", ");
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="relative isolate min-h-screen">
+        <div aria-hidden="true" className="fixed inset-0 -z-10" style={{ background }} />
+        {children}
+      </body>
     </html>
   );
 }

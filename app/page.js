@@ -1,18 +1,9 @@
-// import SubmissionForm from "@/components/submission form/page";
-// export default function Home() {
-//   return 
-//   // <>
-//   {/* <main />; */}
-//   <SubmissionForm />
-//   // </>
-  
 
-
-// }
 
 
 import SubmissionForm from "@/components/submission form/page";
+import Footer from "@/components/footer/page";
 
 export default function Home() {
-  return <SubmissionForm />;
+  return <Footer/>;
 }
