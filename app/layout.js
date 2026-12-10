@@ -1,9 +1,24 @@
+import { Plus_Jakarta_Sans, Sarpanch } from "next/font/google";
 import "./globals.css";
 
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const sarpanch = Sarpanch({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-sarpanch",
+  display: "swap",
+});
+
 export const metadata = {
-  title: "App",
-  description: "",
+  title: "HackIN - Submit Your Work",
+  description: "Submit your final HackIN prototype and pitch before the countdown hits zero.",
 };
+
 const background = [
   "radial-gradient(ellipse 34% 48% at 69% 104%, #00e5fa 0%, rgba(0,229,250,0.75) 35%, transparent 100%)",
   "radial-gradient(ellipse 55% 75% at 45% 105%, #0a9cf5 0%, transparent 100%)",
@@ -13,8 +28,8 @@ const background = [
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className="relative isolate min-h-screen">
+    <html lang="en" className={`${jakarta.variable} ${sarpanch.variable}`}>
+      <body className="relative isolate min-h-screen font-[family-name:var(--font-jakarta)] antialiased">
         <div aria-hidden="true" className="fixed inset-0 -z-10" style={{ background }} />
         {children}
       </body>

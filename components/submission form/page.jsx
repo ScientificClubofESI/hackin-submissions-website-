@@ -2,15 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Outfit } from "next/font/google";
+import { submitProject } from "@/app/submit/actions";
+import NavbarLogo from "@/components/navbar/NavbarLogo";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
 const fields = [
   { name: "team", label: "Team name", type: "text", placeholder: "e.g. Team Malek21" },
-  { name: "figma", label: "Figma project link", type: "url", placeholder: "https://www.figma.com/design/..." },
-  { name: "github", label: "GitHub repository link", type: "url", placeholder: "https://github.com/username/project" },
+  { name: "figma", label: "Figma project link", type: "text", inputMode: "url", placeholder: "figma.com/design/... or https://..." },
+  { name: "github", label: "GitHub repository link", type: "text", inputMode: "url", placeholder: "github.com/username/project or https://..." },
 ];
 
 const COLORS = ["#1EFAFF", "#ff4d8d", "#ffd93d", "#4dff88", "#ff9f43", "#ffffff"];
@@ -29,34 +30,52 @@ function makeConfetti(count = 70) {
 }
 
 function Logo({ className = "" }) {
-  // File lives in /public/logo.svg
   return (
-    <Image src="/logo.png" alt="HackIn" width={300} height={80} priority className={`h-auto ${className}`} />
+    <Link href="/" aria-label="Back to home" className="inline-block">
+      <NavbarLogo className={`h-auto ${className}`} />
+    </Link>
   );
 }
 
-export default function SubmissionForm() {
+export default function SubmissionForm({ submissionsClosed = false }) {
   const [values, setValues] = useState({ team: "", figma: "", github: "" });
-  // "form" -> "confetti" -> "loading" -> "done"
   const [phase, setPhase] = useState("form");
   const [pieces, setPieces] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleChange = (e) =>
+  const handleChange = (e) => {
+    setError("");
     setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: await fetch("/api/submit", { method: "POST", body: JSON.stringify(values) });
-    setPieces(makeConfetti());
-    setPhase("confetti");
+    if (submitting) return;
+
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const result = await submitProject(values);
+      if (!result?.ok) {
+        setError(result?.error || "Could not submit your project. Please try again.");
+        return;
+      }
+      setPieces(makeConfetti());
+      setPhase("done");
+    } catch {
+      setError("Network error while submitting. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   useEffect(() => {
-    let t;
-    if (phase === "confetti") t = setTimeout(() => setPhase("loading"), 3200);
-    if (phase === "loading") t = setTimeout(() => setPhase("done"), 2200);
+    if (pieces.length === 0) return;
+    const t = setTimeout(() => setPieces([]), 3800);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [pieces]);
 
   return (
     <section
@@ -75,10 +94,32 @@ export default function SubmissionForm() {
         }
       `}</style>
 
-      {/* 1) FORM */}
-      {phase === "form" && (
-        <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center px-5 py-10 sm:py-14">
+      {submissionsClosed && (
+        <div className="mx-auto flex min-h-svh max-w-2xl flex-col items-center justify-center px-5 py-10">
           <Logo className="mb-8 w-44 sm:mb-10 sm:w-52" />
+          <div className="w-full rounded-3xl border border-cyan-300/60 bg-white/10 px-6 py-10 text-center shadow-xl backdrop-blur-xl sm:px-12">
+            <h2 className="text-2xl font-medium sm:text-3xl">
+              Submissions <span className="text-[#1EFAFF]">Closed</span>
+            </h2>
+            <p className="mt-3 text-sm text-white/75 sm:text-base">
+              Project submissions are currently closed. Check back with the
+              organizers if you need assistance.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/"
+                className="rounded-lg border border-[#0a2a7a] bg-[#1EFAFF] px-10 py-2.5 text-sm font-medium text-black transition hover:brightness-95"
+              >
+                Back to home
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!submissionsClosed && phase === "form" && (
+        <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center px-5 pt-16 pb-10 sm:pt-24 sm:pb-14">
+          <Logo className="mb-10 w-44 sm:mb-12 sm:w-52" />
 
           <form
             onSubmit={handleSubmit}
@@ -102,6 +143,7 @@ export default function SubmissionForm() {
                     id={f.name}
                     name={f.name}
                     type={f.type}
+                    inputMode={f.inputMode}
                     required
                     value={values[f.name]}
                     onChange={handleChange}
@@ -112,21 +154,72 @@ export default function SubmissionForm() {
               ))}
             </div>
 
-            <div className="mt-10 flex justify-center">
+            {error && (
+              <p
+                role="alert"
+                className="mt-6 rounded-xl border border-red-400/50 bg-red-500/20 px-4 py-2.5 text-center text-xs text-red-200 sm:text-sm"
+              >
+                {error}
+              </p>
+            )}
+
+            <div className="mt-10 flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <Link
+                href="/"
+                className="btn-border-loop btn-arrow-return w-full rounded-lg border border-white/30 bg-white/10 px-8 py-2.5 text-center text-sm font-medium text-white transition hover:border-[#1EFAFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto sm:py-2"
+              >
+                <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                  <span className="btn-fill" />
+                </span>
+                <span className="btn-content">
+                  <span aria-hidden="true" className="btn-arrow">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                  </span>
+                  <span>Return</span>
+                </span>
+              </Link>
               <button
                 type="submit"
-                className="w-full rounded-lg border border-[#0a2a7a] bg-[#1EFAFF] px-10 py-2.5 text-sm font-medium text-black transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto sm:py-2"
+                disabled={submitting}
+                className="btn-border-loop btn-arrow-submit w-full cursor-pointer rounded-lg border border-[#0a2a7a] bg-[#1EFAFF] px-8 py-2.5 text-sm font-medium text-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:py-2"
               >
-                Submit your work
+                <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                  <span className="btn-fill" />
+                </span>
+                <span className="btn-content">
+                  <span>{submitting ? "Submitting..." : "Submit your work"}</span>
+                  <span aria-hidden="true" className="btn-arrow">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </span>
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* 2) CONFETTI */}
-      {phase === "confetti" && (
-        <div className="pointer-events-none fixed inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true">
+      {pieces.length > 0 && (
+        <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden" aria-hidden="true">
           {pieces.map((p) => (
             <span
               key={p.id}
@@ -144,23 +237,6 @@ export default function SubmissionForm() {
         </div>
       )}
 
-      {/* 3) LOADING BAR */}
-      {phase === "loading" && (
-        <div className="flex min-h-screen items-center justify-center px-6">
-          <div
-            className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-white/20"
-            role="progressbar"
-            aria-label="Submitting your project"
-          >
-            <div
-              className="h-full rounded-full bg-[linear-gradient(90deg,#1EEBF1,#22B1FF,#1476D1,#0539A1)]"
-              style={{ animation: "hk-grow 2s ease-in-out forwards" }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 4) SUBMISSION COMPLETED */}
       {phase === "done" && (
         <div className="relative min-h-svh">
           <Logo className="absolute left-5 top-6 w-28 sm:left-12 sm:top-10 sm:w-36 lg:w-44" />
@@ -190,6 +266,11 @@ export default function SubmissionForm() {
               <div className="mt-10 flex justify-center sm:mt-14">
                 <Link
                   href="/"
+                  onClick={() => {
+                    setValues({ team: "", figma: "", github: "" });
+                    setError("");
+                    setPhase("form");
+                  }}
                   className="w-full rounded-lg border border-[#0a2a7a] bg-[#1EFAFF] px-10 py-2.5 text-center text-sm font-medium text-black transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-56"
                 >
                   Back to home

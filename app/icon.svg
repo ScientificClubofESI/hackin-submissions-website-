@@ -1,0 +1,15 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="80" height="80" rx="18" fill="#02153B"/>
+  <g transform="translate(20, 12) scale(0.78)">
+    <path d="M48.5888 29.3705L12.2518 49.1691C11.7742 49.429 11.4813 49.9094 11.4813 50.4293V72.6266H0V44.4012C0 43.8813 0.29637 43.4009 0.77403 43.141L37.2296 23.2766C37.7352 23.0002 38.0489 22.4902 38.0489 21.9374L38.1535 15.0801L49.7255 9.20337L49.5372 27.8207C49.5372 28.4623 49.1781 29.0513 48.5888 29.3738V29.3705Z" fill="white"/>
+    <path d="M38.2861 12.2141V0H49.3072V5.96228L38.2861 12.2141Z" fill="#1FFAFE"/>
+    <path d="M11.4848 0V34.5759L0 40.5382V0H11.4848Z" fill="white"/>
+    <path d="M38.0557 72.6266V38.3303L49.5369 32.6609V72.6266H38.0557Z" fill="url(#hackin_h_grad)"/>
+  </g>
+  <defs>
+    <linearGradient id="hackin_h_grad" x1="43.798" y1="72.6266" x2="43.798" y2="32.6609" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2568FF"/>
+      <stop offset="1" stop-color="#1FFAFE"/>
+    </linearGradient>
+  </defs>
+</svg>
