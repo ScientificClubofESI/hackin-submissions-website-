@@ -3,6 +3,7 @@ import { FiMapPin, FiMail, FiCalendar } from "react-icons/fi";
 import { FaInstagram, FaFacebookSquare, FaLinkedin, FaYoutube, FaTwitter } from "react-icons/fa";
 import NavbarLogo from "@/components/navbar/NavbarLogo";
 import ScrollReveal from "@/components/scroll-reveal/ScrollReveal";
+import Magnetic from "@/components/magnetic/Magnetic";
 
 const socials  = [
   { name: "Instagram", Icon: FaInstagram, href: "https://www.instagram.com/cse.club" },
@@ -36,13 +37,16 @@ export default function Footer({
             height={85}
             className="mt-11 h-auto w-[225px] lg:ml-[30px]"
           />
-          <ul className="mt-9 flex gap-6 lg:ml-[36px]">
-            {socials.map(({ name, href, Icon }) => (
-              <li key={href}>
+          <ul className="mt-9 flex gap-3 lg:ml-[28px]">
+            {socials.map(({ name, href, Icon }, idx) => (
+              <li
+                key={href}
+                style={{ transitionDelay: `${idx * 45}ms` }}
+              >
                 <a
                   href={href}
                   aria-label={name}
-                  className="block text-[#00f5ff] transition hover:-translate-y-0.5 hover:text-white"
+                  className="block rounded-full p-2 text-[#00f5ff] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-110 hover:bg-white/10 hover:text-white"
                 >
                   <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
                 </a>
@@ -83,30 +87,32 @@ export default function Footer({
               Submissions Closed
             </span>
           ) : (
-            <a
-              href={submitHref}
-              className="btn-border-loop btn-arrow-submit inline-flex w-full items-center justify-center rounded-2xl border border-[#00f5ff] bg-[#02143a] py-3 text-lg font-bold text-[#00f5ff] transition"
-            >
-              <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                <span className="btn-fill" />
-              </span>
-              <span className="btn-content">
-                <span>Submit Work</span>
-                <span aria-hidden="true" className="btn-arrow">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-4 w-4 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
+            <Magnetic className="w-full">
+              <a
+                href={submitHref}
+                className="btn-border-loop btn-arrow-submit inline-flex w-full items-center justify-center rounded-2xl border border-[#00f5ff] bg-[#02143a] py-3 text-lg font-bold text-[#00f5ff] transition"
+              >
+                <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                  <span className="btn-fill" />
                 </span>
-              </span>
-            </a>
+                <span className="btn-content">
+                  <span>Submit Work</span>
+                  <span aria-hidden="true" className="btn-arrow">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+            </Magnetic>
           )}
         </ScrollReveal>
       </div>

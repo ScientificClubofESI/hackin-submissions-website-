@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { loginAdmin, logoutAdmin, saveSubmissionSettings } from "./actions";
 
 function toDatetimeLocalValue(isoString) {
@@ -18,6 +18,7 @@ export default function AdminClient({ isAuthenticated, initialConfig }) {
     saveSubmissionSettings,
     null
   );
+  const [closed, setClosed] = useState(initialConfig.submissionsClosed);
 
   if (!isAuthenticated) {
     return (
@@ -138,21 +139,47 @@ export default function AdminClient({ isAuthenticated, initialConfig }) {
             className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/10 px-4 py-3.5 transition hover:border-[#1ffafe]/50"
           >
             <div>
-              <span className="block text-sm font-semibold text-white">
-                Close Submissions
-              </span>
-              <span className="block text-xs text-white/65">
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm font-semibold text-white">
+                  Close Submissions
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide transition-colors ${
+                    closed
+                      ? "bg-[#ff4d8d]/25 text-[#ff8cb5]"
+                      : "bg-[#1ffafe]/20 text-[#1ffafe]"
+                  }`}
+                >
+                  {closed ? "Closed" : "Open"}
+                </span>
+              </div>
+              <span className="mt-0.5 block text-xs text-white/65">
                 When enabled, teams can no longer submit projects.
               </span>
             </div>
 
-            <input
-              id="submissionsClosed"
-              name="submissionsClosed"
-              type="checkbox"
-              defaultChecked={initialConfig.submissionsClosed}
-              className="h-5 w-5 accent-[#1ffafe]"
-            />
+            <span className="relative inline-flex shrink-0 items-center">
+              <input
+                id="submissionsClosed"
+                name="submissionsClosed"
+                type="checkbox"
+                checked={closed}
+                onChange={(e) => setClosed(e.target.checked)}
+                className="sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className={`h-7 w-12 rounded-full transition-colors duration-300 ${
+                  closed ? "bg-[#ff4d8d]" : "bg-[#1ffafe]/40"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  closed ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </span>
           </label>
 
           {saveState?.error && (

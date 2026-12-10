@@ -4,6 +4,15 @@ html {
   scroll-behavior: smooth;
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 @keyframes heroFadeUp {
   from {
     opacity: 0;
@@ -51,9 +60,21 @@ html {
   inherits: false;
 }
 
-@keyframes borderLoopSpin {
+@property --border-angle-rev {
+  syntax: "<angle>";
+  initial-value: 360deg;
+  inherits: false;
+}
+
+@keyframes borderSpinCW {
   to {
     --border-angle: 360deg;
+  }
+}
+
+@keyframes borderSpinCCW {
+  to {
+    --border-angle-rev: 0deg;
   }
 }
 
@@ -63,39 +84,54 @@ html {
   isolation: isolate;
 }
 
-.btn-border-loop::before {
+.btn-border-loop::before,
+.btn-border-loop::after {
   content: "";
   position: absolute;
-  inset: -2px;
-  z-index: -1;
   border-radius: inherit;
-  padding: 2px;
-  background: conic-gradient(
-    from var(--border-angle),
-    transparent 0deg,
-    #2568ff 40deg,
-    #1ffafe 75deg,
-    #ffffff 90deg,
-    transparent 115deg,
-    transparent 180deg,
-    #2568ff 220deg,
-    #1ffafe 255deg,
-    #ffffff 270deg,
-    transparent 295deg,
-    transparent 360deg
-  );
+  padding: 1.5px;
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: borderLoopSpin 3s linear infinite;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
+.btn-border-loop::before {
+  inset: -3px;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0deg,
+    transparent 200deg,
+    #1ffafe 265deg,
+    #ffffff 315deg,
+    transparent 360deg
+  );
+  animation: borderSpinCW 2.8s linear infinite;
+}
+
+.btn-border-loop::after {
+  inset: -1px;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--border-angle-rev),
+    transparent 0deg,
+    transparent 200deg,
+    #2568ff 265deg,
+    #1ffafe 315deg,
+    transparent 360deg
+  );
+  animation: borderSpinCCW 2.2s linear infinite;
+}
+
 .btn-border-loop:hover::before {
-  animation-duration: 1.6s;
+  animation-duration: 1.5s;
+}
+
+.btn-border-loop:hover::after {
+  animation-duration: 1.2s;
 }
 
 .btn-arrow-return,
@@ -261,6 +297,116 @@ html {
 
 .hourglass-sand-stream {
   animation: hourglassSandStream 4.5s linear infinite;
+}
+
+@keyframes digitTick {
+  0% {
+    opacity: 0;
+    transform: perspective(360px) rotateX(-75deg) translateY(-4px);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(360px) rotateX(10deg) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(360px) rotateX(0deg) translateY(0);
+  }
+}
+
+.countdown-digit-tick {
+  transform-origin: center top;
+  backface-visibility: hidden;
+  animation: digitTick 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes textShimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.text-shimmer {
+  background-size: 220% auto;
+  animation: textShimmer 4.5s ease-in-out infinite;
+}
+
+@keyframes orbDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(48px, -36px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-44px, 32px, 0) scale(1.1);
+  }
+}
+
+.ambient-orb-a {
+  animation: orbDriftA 14s ease-in-out infinite alternate;
+}
+
+.ambient-orb-b {
+  animation: orbDriftB 18s ease-in-out infinite alternate;
+}
+
+.form-stagger > * {
+  animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.form-stagger > *:nth-child(1) {
+  animation-delay: 0.06s;
+}
+
+.form-stagger > *:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.form-stagger > *:nth-child(3) {
+  animation-delay: 0.22s;
+}
+
+@keyframes checkmarkDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.checkmark-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: checkmarkDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes popupCircleExpand {
+  0% {
+    opacity: 0.85;
+    clip-path: circle(22px at 50% 50%);
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(120% at 50% 50%);
+    transform: scale(1);
+  }
+}
+
+.popup-circle-expand {
+  animation: popupCircleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .scroll-reveal {
@@ -285,6 +431,7 @@ html {
   .hero-stagger > *,
   .underline-draw,
   .btn-border-loop::before,
+  .btn-border-loop::after,
   .btn-arrow-return .btn-fill,
   .btn-arrow-submit .btn-fill,
   .btn-arrow-return .btn-arrow,
@@ -292,10 +439,22 @@ html {
   .hourglass-flip,
   .hourglass-sand-top,
   .hourglass-sand-bottom,
-  .hourglass-sand-stream {
+  .hourglass-sand-stream,
+  .countdown-digit-tick,
+  .text-shimmer,
+  .ambient-orb-a,
+  .ambient-orb-b,
+  .form-stagger > *,
+  .checkmark-draw,
+  .popup-circle-expand {
     animation: none;
     transform: none;
     transition: none;
+    clip-path: none;
+  }
+
+  .checkmark-draw {
+    stroke-dashoffset: 0;
   }
 
   @keyframes underlineDraw {
@@ -318,9 +477,21 @@ html {
   inherits: false;
 }
 
-@keyframes borderLoopSpin {
+@property --border-angle-rev {
+  syntax: "<angle>";
+  initial-value: 360deg;
+  inherits: false;
+}
+
+@keyframes borderSpinCW {
   to {
     --border-angle: 360deg;
+  }
+}
+
+@keyframes borderSpinCCW {
+  to {
+    --border-angle-rev: 0deg;
   }
 }
 
@@ -330,39 +501,54 @@ html {
   isolation: isolate;
 }
 
-.btn-border-loop::before {
+.btn-border-loop::before,
+.btn-border-loop::after {
   content: "";
   position: absolute;
-  inset: -2px;
-  z-index: -1;
   border-radius: inherit;
-  padding: 2px;
-  background: conic-gradient(
-    from var(--border-angle),
-    transparent 0deg,
-    #2568ff 40deg,
-    #1ffafe 75deg,
-    #ffffff 90deg,
-    transparent 115deg,
-    transparent 180deg,
-    #2568ff 220deg,
-    #1ffafe 255deg,
-    #ffffff 270deg,
-    transparent 295deg,
-    transparent 360deg
-  );
+  padding: 1.5px;
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: borderLoopSpin 3s linear infinite;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
+.btn-border-loop::before {
+  inset: -3px;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0deg,
+    transparent 200deg,
+    #1ffafe 265deg,
+    #ffffff 315deg,
+    transparent 360deg
+  );
+  animation: borderSpinCW 2.8s linear infinite;
+}
+
+.btn-border-loop::after {
+  inset: -1px;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--border-angle-rev),
+    transparent 0deg,
+    transparent 200deg,
+    #2568ff 265deg,
+    #1ffafe 315deg,
+    transparent 360deg
+  );
+  animation: borderSpinCCW 2.2s linear infinite;
+}
+
 .btn-border-loop:hover::before {
-  animation-duration: 1.6s;
+  animation-duration: 1.5s;
+}
+
+.btn-border-loop:hover::after {
+  animation-duration: 1.2s;
 }
 
 .btn-arrow-return,
@@ -528,6 +714,116 @@ html {
 
 .hourglass-sand-stream {
   animation: hourglassSandStream 4.5s linear infinite;
+}
+
+@keyframes digitTick {
+  0% {
+    opacity: 0;
+    transform: perspective(360px) rotateX(-75deg) translateY(-4px);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(360px) rotateX(10deg) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(360px) rotateX(0deg) translateY(0);
+  }
+}
+
+.countdown-digit-tick {
+  transform-origin: center top;
+  backface-visibility: hidden;
+  animation: digitTick 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes textShimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.text-shimmer {
+  background-size: 220% auto;
+  animation: textShimmer 4.5s ease-in-out infinite;
+}
+
+@keyframes orbDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(48px, -36px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-44px, 32px, 0) scale(1.1);
+  }
+}
+
+.ambient-orb-a {
+  animation: orbDriftA 14s ease-in-out infinite alternate;
+}
+
+.ambient-orb-b {
+  animation: orbDriftB 18s ease-in-out infinite alternate;
+}
+
+.form-stagger > * {
+  animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.form-stagger > *:nth-child(1) {
+  animation-delay: 0.06s;
+}
+
+.form-stagger > *:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.form-stagger > *:nth-child(3) {
+  animation-delay: 0.22s;
+}
+
+@keyframes checkmarkDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.checkmark-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: checkmarkDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes popupCircleExpand {
+  0% {
+    opacity: 0.85;
+    clip-path: circle(22px at 50% 50%);
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(120% at 50% 50%);
+    transform: scale(1);
+  }
+}
+
+.popup-circle-expand {
+  animation: popupCircleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .scroll-reveal {

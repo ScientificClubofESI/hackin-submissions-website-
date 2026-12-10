@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Outfit } from "next/font/google";
 import { submitProject } from "@/app/submit/actions";
@@ -40,9 +40,12 @@ function Logo({ className = "" }) {
 export default function SubmissionForm({ submissionsClosed = false }) {
   const [values, setValues] = useState({ team: "", figma: "", github: "" });
   const [phase, setPhase] = useState("form");
+  const [orbOrigin, setOrbOrigin] = useState(null);
+  const [orbCentered, setOrbCentered] = useState(false);
   const [pieces, setPieces] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const submitBtnRef = useRef(null);
 
   const handleChange = (e) => {
     setError("");
@@ -51,7 +54,7 @@ export default function SubmissionForm({ submissionsClosed = false }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || phase !== "form") return;
 
     setSubmitting(true);
     setError("");
@@ -62,14 +65,52 @@ export default function SubmissionForm({ submissionsClosed = false }) {
         setError(result?.error || "Could not submit your project. Please try again.");
         return;
       }
-      setPieces(makeConfetti());
-      setPhase("done");
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setPieces(makeConfetti());
+        setPhase("done");
+        return;
+      }
+
+      const rect = submitBtnRef.current?.getBoundingClientRect();
+      setOrbOrigin(
+        rect
+          ? {
+              x: rect.left + rect.width / 2,
+              y: rect.top + rect.height / 2,
+              w: rect.width,
+              h: rect.height,
+            }
+          : { x: window.innerWidth / 2, y: window.innerHeight / 2, w: 44, h: 44 }
+      );
+      setOrbCentered(false);
+      setPhase("orb");
     } catch {
       setError("Network error while submitting. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    if (phase !== "orb") return;
+
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setOrbCentered(true));
+    });
+
+    const t = setTimeout(() => {
+      setPieces(makeConfetti());
+      setPhase("done");
+    }, 520);
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      clearTimeout(t);
+    };
+  }, [phase]);
 
   useEffect(() => {
     if (pieces.length === 0) return;
@@ -123,7 +164,7 @@ export default function SubmissionForm({ submissionsClosed = false }) {
 
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-sm rounded-3xl border border-cyan-300/60 bg-white/10 px-5 py-8 shadow-xl backdrop-blur-xl sm:max-w-none sm:px-10"
+            className="relative w-full max-w-sm rounded-3xl border border-cyan-300/60 bg-white/10 px-5 py-8 shadow-xl backdrop-blur-xl transition sm:max-w-none sm:px-10"
           >
             <h2 className="text-center text-xl font-medium sm:text-3xl">
               submit your <span className="text-[#1EFAFF]">project</span> here
@@ -132,11 +173,11 @@ export default function SubmissionForm({ submissionsClosed = false }) {
               Almost finished! Add your team details and share the links of your work
             </p>
 
-            <div className="mt-8 space-y-6">
+            <div className="form-stagger mt-8 space-y-6">
               {fields.map((f) => (
-                <div key={f.name}>
-                  <label htmlFor={f.name} className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                    <span className="h-1 w-1 rounded-full bg-white" />
+                <div key={f.name} className="group">
+                  <label htmlFor={f.name} className="mb-2 flex items-center gap-2 text-sm font-semibold transition-colors group-focus-within:text-[#1EFAFF]">
+                    <span className="h-1 w-1 rounded-full bg-white transition-all duration-300 group-focus-within:scale-150 group-focus-within:bg-[#1EFAFF] group-focus-within:shadow-[0_0_8px_#1EFAFF]" />
                     {f.label} <span className="text-red-400">*</span>
                   </label>
                   <input
@@ -189,6 +230,7 @@ export default function SubmissionForm({ submissionsClosed = false }) {
                 </span>
               </Link>
               <button
+                ref={submitBtnRef}
                 type="submit"
                 disabled={submitting}
                 className="btn-border-loop btn-arrow-submit w-full cursor-pointer rounded-lg border border-[#0a2a7a] bg-[#1EFAFF] px-8 py-2.5 text-sm font-medium text-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:py-2"
@@ -218,6 +260,24 @@ export default function SubmissionForm({ submissionsClosed = false }) {
         </div>
       )}
 
+      {phase === "orb" && orbOrigin && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-50"
+        >
+          <span
+            className="fixed -translate-x-1/2 -translate-y-1/2 bg-[#1EFAFF] shadow-[0_0_28px_rgba(30,250,255,0.75)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              left: orbCentered ? "50%" : `${orbOrigin.x}px`,
+              top: orbCentered ? "50%" : `${orbOrigin.y}px`,
+              width: orbCentered ? "44px" : `${orbOrigin.w}px`,
+              height: orbCentered ? "44px" : `${orbOrigin.h}px`,
+              borderRadius: orbCentered ? "9999px" : "8px",
+            }}
+          />
+        </div>
+      )}
+
       {pieces.length > 0 && (
         <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden" aria-hidden="true">
           {pieces.map((p) => (
@@ -243,14 +303,13 @@ export default function SubmissionForm({ submissionsClosed = false }) {
 
           <div className="flex min-h-svh items-center justify-center px-5">
             <div
-              className="w-full max-w-md rounded-2xl border border-cyan-300/60 bg-white/10 px-6 py-10 shadow-xl backdrop-blur-xl sm:w-[60vw] sm:max-w-4xl sm:px-14 sm:py-14"
-              style={{ animation: "hk-pop .5s ease-out both" }}
+              className="popup-circle-expand w-full max-w-md rounded-2xl border border-cyan-300/60 bg-white/10 px-6 py-10 shadow-xl backdrop-blur-xl sm:w-[60vw] sm:max-w-4xl sm:px-14 sm:py-14"
               role="status"
             >
               <div className="flex items-center gap-3 sm:gap-4">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1EFAFF] sm:h-11 sm:w-11">
                   <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-6 sm:w-6" fill="none" stroke="#2f5f8f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    <path pathLength="1" className="checkmark-draw" d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 </span>
                 <h2 className="text-2xl font-medium sm:text-4xl lg:text-5xl">

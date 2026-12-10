@@ -30,7 +30,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${sarpanch.variable}`}>
       <body className="relative isolate min-h-screen font-[family-name:var(--font-jakarta)] antialiased">
-        <div aria-hidden="true" className="fixed inset-0 -z-10" style={{ background }} />
+        <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden" style={{ background }}>
+          <div className="ambient-orb-a absolute -top-24 left-[12%] h-[360px] w-[360px] rounded-full bg-[#1ffafe]/18 blur-[110px]" />
+          <div className="ambient-orb-b absolute -bottom-28 right-[10%] h-[420px] w-[420px] rounded-full bg-[#2568ff]/28 blur-[130px]" />
+        </div>
         {children}
       </body>
     </html>

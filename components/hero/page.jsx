@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AnimatedHourglass from "./AnimatedHourglass";
+import ScrambleText from "./ScrambleText";
+import Magnetic from "@/components/magnetic/Magnetic";
 
 const DEFAULT_FREEZE_TARGET = "2026-12-12T10:00:00+01:00";
 
@@ -19,6 +21,7 @@ function getRemainingTime(targetMs) {
     hours: String(hours).padStart(2, "0"),
     mins: String(mins).padStart(2, "0"),
     secs: String(secs).padStart(2, "0"),
+    isUrgent: diff > 0 && diff < 3600 * 1000,
   };
 }
 
@@ -32,8 +35,11 @@ export default function Hero({
     hours: "00",
     mins: "00",
     secs: "00",
+    isUrgent: false,
   });
   const [expanded, setExpanded] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const [headlineReady, setHeadlineReady] = useState(false);
 
   useEffect(() => {
     const parsed = new Date(countdownTarget).getTime();
@@ -63,79 +69,134 @@ export default function Hero({
     { label: "SECS", value: timeLeft.secs, numberColor: "text-[#02153b]" },
   ];
 
+  const handleCardMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 7,
+      ry: (px - 0.5) * 7,
+      gx: Math.round(px * 100),
+      gy: Math.round(py * 100),
+      active: true,
+    });
+  };
+
+  const handleCardMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  };
+
   return (
     <section
       id="home"
-      className="hero-stagger mx-auto flex min-h-[calc(100svh-69px)] w-full max-w-[1015px] flex-col items-center justify-center gap-7 px-6 py-8 sm:gap-[45px] md:min-h-[calc(100svh-106px)] md:py-12"
+      className="mx-auto flex min-h-[calc(100svh-69px)] w-full max-w-[1015px] flex-col items-center justify-center gap-7 px-6 py-8 sm:gap-[45px] md:min-h-[calc(100svh-106px)] md:py-12"
     >
       <div className="flex w-full flex-col items-center gap-[18px] text-center sm:gap-[30px]">
         <h1 className="text-[28px] font-bold leading-[45px] text-white sm:text-[52px] sm:leading-[60px] lg:text-[68px] lg:leading-[76px]">
-          <span className="text-[#1ffafe]">Lock</span>{" "}
-          <span className="bg-gradient-to-r from-[#2568ff] to-[#1ffafe] bg-clip-text text-transparent">
-            IN
-          </span>{" "}
-          What{" "}
+          <ScrambleText text="Lock" className="text-[#1ffafe]" />{" "}
+          <ScrambleText
+            text="IN"
+            className="text-shimmer bg-gradient-to-r from-[#2568ff] via-[#ffffff] to-[#1ffafe] bg-clip-text text-transparent"
+          />{" "}
+          <ScrambleText text="What" />{" "}
           <span className="relative inline-block">
-            You Built
+            <ScrambleText
+              text="You Built"
+              onComplete={() => setHeadlineReady(true)}
+            />
             <span
               aria-hidden="true"
-              className="underline-draw absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#1ffafe] sm:-bottom-2 sm:h-[5px]"
+              className={`underline-draw absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#1ffafe] sm:-bottom-2 sm:h-[5px] ${
+                headlineReady ? "opacity-100" : "opacity-0"
+              }`}
             />
           </span>
         </h1>
 
-        <p className="max-w-[260px] text-[12px] font-normal leading-relaxed text-white/95 sm:max-w-[760px] sm:text-[18px] lg:max-w-[1015px] lg:text-[20px]">
+        <p
+          className={`max-w-[260px] text-[12px] font-normal leading-relaxed text-white/95 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-w-[760px] sm:text-[18px] lg:max-w-[1015px] lg:text-[20px] ${
+            headlineReady
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-4 opacity-0"
+          }`}
+        >
           The 3-day sprint is over—now make it count. Submit your final prototype
           and pitch before the countdown hits zero
         </p>
       </div>
 
-      {submissionsClosed ? (
-        <span
-          aria-disabled="true"
-          className="inline-flex cursor-not-allowed items-center justify-center rounded-[9px] border border-white/25 bg-white/10 px-[30px] py-[8px] text-[14px] font-bold text-white/65 sm:rounded-[15px] sm:py-[10px] sm:text-[18px]"
-        >
-          Submissions Closed
-        </span>
-      ) : (
-        <Link
-          href={submitHref}
-          className="btn-border-loop btn-arrow-submit inline-flex items-center justify-center rounded-[9px] border border-[#02153b] bg-[#1ad0d4] px-[30px] py-[8px] text-[14px] font-bold text-[#02153b] transition hover:-translate-y-0.5 sm:rounded-[15px] sm:py-[10px] sm:text-[18px]"
-        >
-          <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit]">
-            <span className="btn-fill" />
+      <div
+        className={`transition-all delay-100 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          headlineReady
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        {submissionsClosed ? (
+          <span
+            aria-disabled="true"
+            className="inline-flex cursor-not-allowed items-center justify-center rounded-[9px] border border-white/25 bg-white/10 px-[30px] py-[8px] text-[14px] font-bold text-white/65 sm:rounded-[15px] sm:py-[10px] sm:text-[18px]"
+          >
+            Submissions Closed
           </span>
-          <span className="btn-content">
-            <span>Submit your work</span>
-            <span aria-hidden="true" className="btn-arrow">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4 shrink-0 sm:h-5 sm:w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </span>
-          </span>
-        </Link>
-      )}
+        ) : (
+          <Magnetic strength={14}>
+            <Link
+              href={submitHref}
+              className="btn-border-loop btn-arrow-submit inline-flex items-center justify-center rounded-[9px] border border-[#02153b] bg-[#1ad0d4] px-[30px] py-[8px] text-[14px] font-bold text-[#02153b] transition hover:-translate-y-0.5 sm:rounded-[15px] sm:py-[10px] sm:text-[18px]"
+            >
+              <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                <span className="btn-fill" />
+              </span>
+              <span className="btn-content">
+                <span>Submit your work</span>
+                <span aria-hidden="true" className="btn-arrow">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4 shrink-0 sm:h-5 sm:w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </span>
+            </Link>
+          </Magnetic>
+        )}
+      </div>
 
       <div
         role="button"
         tabIndex={0}
         aria-label="Expand Submission Freeze Countdown"
         onClick={() => setExpanded(true)}
+        onMouseMove={handleCardMouseMove}
+        onMouseLeave={handleCardMouseLeave}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             setExpanded(true);
           }
         }}
-        className="w-full max-w-[330px] cursor-pointer rounded-[18px] border border-[#1ffafe] bg-[#d9d9d9]/20 px-4 py-6 backdrop-blur-md transition duration-300 hover:border-[#1ffafe] hover:shadow-[0_0_32px_rgba(31,250,254,0.25)] sm:max-w-[845px] sm:rounded-[30px] sm:border-2 sm:px-6 sm:pt-4 sm:pb-12"
+        style={{
+          transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)${
+            headlineReady ? "" : " translateY(16px)"
+          }`,
+          backgroundImage: tilt.active
+            ? `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(31,250,254,0.16), transparent 55%)`
+            : undefined,
+        }}
+        className={`w-full max-w-[330px] cursor-pointer rounded-[18px] border bg-[#d9d9d9]/20 px-4 py-6 backdrop-blur-md transition-[opacity,transform,box-shadow,border-color] delay-200 duration-700 ease-out sm:max-w-[845px] sm:rounded-[30px] sm:border-2 sm:px-6 sm:pt-4 sm:pb-12 ${
+          headlineReady ? "opacity-100" : "pointer-events-none opacity-0"
+        } ${
+          timeLeft.isUrgent
+            ? "border-[#ff4d8d] shadow-[0_0_32px_rgba(255,77,141,0.3)]"
+            : "border-[#1ffafe] hover:shadow-[0_0_32px_rgba(31,250,254,0.25)]"
+        }`}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-2.5">
@@ -146,11 +207,25 @@ export default function Hero({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <span className="relative flex h-2 w-2 items-center justify-center sm:h-2.5 sm:w-2.5">
+              <span
+                aria-hidden="true"
+                className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
+                  timeLeft.isUrgent ? "bg-[#ff4d8d]" : "bg-[#1ffafe]"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${
+                  timeLeft.isUrgent ? "bg-[#ff4d8d]" : "bg-[#1ffafe]"
+                }`}
+              />
+            </span>
             <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1ffafe] sm:h-2 sm:w-2"
-            />
-            <span className="font-[family-name:var(--font-sarpanch)] text-[12px] font-bold text-[#1ffafe] sm:text-[20px]">
+              className={`font-[family-name:var(--font-sarpanch)] text-[12px] font-bold sm:text-[20px] ${
+                timeLeft.isUrgent ? "text-[#ff4d8d]" : "text-[#1ffafe]"
+              }`}
+            >
               Live
             </span>
           </div>
@@ -163,9 +238,16 @@ export default function Hero({
               className="flex flex-col items-center justify-center rounded-[10px] border border-[#1ffafe] bg-[#d9d9d9]/32 px-2 py-2 transition duration-300 hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(31,250,254,0.28)] sm:h-[132px] sm:w-[139px] sm:rounded-[20px] sm:border-2 sm:px-4 sm:py-4"
             >
               <span
-                className={`text-[29px] font-bold leading-none tabular-nums sm:text-[56px] md:text-[64px] ${unit.numberColor}`}
+                className={`inline-flex text-[29px] font-bold leading-none tabular-nums sm:text-[56px] md:text-[64px] ${unit.numberColor}`}
               >
-                {unit.value}
+                {unit.value.split("").map((digit, idx) => (
+                  <span
+                    key={`${idx}-${digit}`}
+                    className="countdown-digit-tick inline-block"
+                  >
+                    {digit}
+                  </span>
+                ))}
               </span>
               <span className="mt-1.5 text-[9px] font-bold tracking-wide text-white uppercase sm:mt-3 sm:text-[20px]">
                 {unit.label}
@@ -237,9 +319,16 @@ export default function Hero({
                   className="flex flex-col items-center justify-center rounded-[18px] border-2 border-[#1ffafe] bg-[#d9d9d9]/32 px-4 py-6 sm:h-[220px] sm:rounded-[28px] sm:px-6 sm:py-8"
                 >
                   <span
-                    className={`text-[48px] font-bold leading-none tabular-nums sm:text-[84px] md:text-[96px] ${unit.numberColor}`}
+                    className={`inline-flex text-[48px] font-bold leading-none tabular-nums sm:text-[84px] md:text-[96px] ${unit.numberColor}`}
                   >
-                    {unit.value}
+                    {unit.value.split("").map((digit, idx) => (
+                      <span
+                        key={`${idx}-${digit}`}
+                        className="countdown-digit-tick inline-block"
+                      >
+                        {digit}
+                      </span>
+                    ))}
                   </span>
                   <span className="mt-2 text-[12px] font-bold tracking-wider text-white uppercase sm:mt-4 sm:text-[24px]">
                     {unit.label}
